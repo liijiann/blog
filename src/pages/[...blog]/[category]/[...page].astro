@@ -22,7 +22,7 @@ const currentPage = page.currentPage ?? 1;
 
 const metadata = {
   title: `分类：${category.title}${currentPage > 1 ? ` — 第 ${currentPage} 页` : ''}`,
-  description: `Articles in the ${category.title} category of the AstroWind blog.`,
+  description: `「${category.title}」分类下的文章。`,
   robots: {
     index: blogCategoryRobots?.index,
     follow: blogCategoryRobots?.follow,

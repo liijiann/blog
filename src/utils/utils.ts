@@ -4,10 +4,23 @@ export const formatter: Intl.DateTimeFormat = new Intl.DateTimeFormat(I18N?.lang
   year: 'numeric',
   month: 'short',
   day: 'numeric',
-  timeZone: 'UTC',
+  // 按北京时间显示日期
+  timeZone: 'Asia/Shanghai',
 });
 
 export const getFormattedDate = (date: Date): string => (date ? formatter.format(date) : '');
+
+// 北京时间下的年、月、日（月和日补零），不受构建机器所在时区影响
+const ymd = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+export const getDateParts = (date: Date) => {
+  const [year, month, day] = ymd.format(date).split('-');
+  return { year: Number(year), month, day };
+};
 
 /**
  * Shortens text at a word boundary so it fits a limit (meta descriptions are

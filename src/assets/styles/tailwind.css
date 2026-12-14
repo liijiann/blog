@@ -7,6 +7,18 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/*
+  滚动条：
+  - 始终为滚动条预留位置，长短页面之间切换时内容不会左右跳
+  - 细滚动条，滑块用正文色的淡灰，轨道透明（露出页面背景），深浅色模式自动跟随
+  scrollbar-color 会继承，表格、公式等横向滚动区域也是同样的样式
+*/
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--aw-color-text-default) 24%, transparent) transparent;
+}
+
 @theme {
   --color-primary: var(--aw-color-primary);
   --color-secondary: var(--aw-color-secondary);
@@ -265,6 +277,29 @@ h4 {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25em 0;
+}
+
+/* 表格外层（由 responsiveTablesRehypePlugin 包上）：过宽时横向滚动 */
+.prose .table-wrap {
+  overflow-x: auto;
+}
+
+/*
+  表格和公式横向滚动：
+  - 左右滑到头时不触发浏览器的"返回上一页"手势
+  - 还有内容没露出来的一侧，边缘显示一道很淡的阴影，提示可以滑动；滑到头阴影消失
+*/
+.prose .table-wrap,
+.prose .katex-display {
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(to right, var(--aw-color-bg-page) 30%, transparent) left center / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--aw-color-bg-page) 30%, transparent) right center / 1.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--aw-color-line), transparent) left center / 0.625rem 100% no-repeat
+      scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--aw-color-line), transparent) right center / 0.625rem 100% no-repeat
+      scroll;
 }
 
 /* 表格：除最后一列外不换行，过宽时整表横向滚动 */

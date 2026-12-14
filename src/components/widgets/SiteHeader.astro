@@ -24,16 +24,16 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="mx-auto w-full max-w-[720px] px-5 sm:px-6 pt-8 pb-4 flex items-center justify-between gap-4">
+<header class="mx-auto w-full max-w-[720px] px-5 sm:px-6 pt-8 pb-4 flex items-center justify-between gap-3 sm:gap-4">
   <a href={getHomePermalink()} class="font-semibold text-heading text-[1.0625rem] whitespace-nowrap">{SITE?.name}</a>
-  <nav aria-label="主导航" class="flex items-center gap-5 sm:gap-6 text-[0.9375rem]">
+  <nav aria-label="主导航" class="flex items-center gap-3 min-[360px]:gap-5 sm:gap-6 text-[0.9375rem]">
     {
       links.map(({ text, href }) => (
         <a
           href={href}
           aria-current={isActive(href) ? 'page' : undefined}
           class:list={[
-            'transition-colors',
+            'whitespace-nowrap transition-colors',
             isActive(href)
               ? 'text-heading underline decoration-1 underline-offset-[6px]'
               : 'text-muted hover:text-heading',

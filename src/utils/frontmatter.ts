@@ -26,7 +26,7 @@ export const responsiveTablesRehypePlugin: RehypePlugin = () => {
           type: 'element',
           tagName: 'div',
           properties: {
-            style: 'overflow:auto',
+            className: ['table-wrap'],
           },
           children: [child],
         };

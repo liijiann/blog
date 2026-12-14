@@ -29,6 +29,8 @@ export const POST_PERMALINK_PATTERN = trimSlash(APP_BLOG?.post?.permalink || `${
 
 /** */
 export const getCanonical = (path = ''): string | URL => {
+  // build.format 为 'file'，页面路径会带 .html（如 /books.html、/index.html），统一成站内链接用的形式
+  path = path.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
   const url = String(new URL(path, SITE.site));
   if (SITE.trailingSlash == false && path && url.endsWith('/')) {
     return url.slice(0, -1);

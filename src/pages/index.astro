@@ -2,6 +2,7 @@
 import Layout from '~/layouts/PageLayout.astro';
 import { findLatestPosts } from '~/utils/blog';
 import { getPermalink, getBlogPermalink } from '~/utils/permalinks';
+import { getDateParts } from '~/utils/utils';
 import { Image } from 'astro:assets';
 import avatar from '~/assets/images/avatar.webp';
 
@@ -39,8 +40,10 @@ const metadata = {
   ignoreTitleTemplate: true,
 };
 
-const fmt = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fmt = (d: Date) => {
+  const { year, month, day } = getDateParts(d);
+  return `${year}-${month}-${day}`;
+};
 ---
 
 <Layout metadata={metadata}>

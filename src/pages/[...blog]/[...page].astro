@@ -22,8 +22,7 @@ const currentPage = page.currentPage ?? 1;
 
 const metadata = {
   title: `博客${currentPage > 1 ? ` — 第 ${currentPage} 页` : ''}`,
-  description:
-    '关于 Astro、Tailwind CSS 和 AstroWind 模板的文章：教程、定制指南和 Web 开发笔记。',
+  description: '学习心得、读书笔记和日常随笔。',
   robots: {
     index: blogListRobots?.index && currentPage === 1,
     follow: blogListRobots?.follow,

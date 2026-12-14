@@ -2,6 +2,7 @@
 import 'katex/dist/katex.min.css';
 import Image from '~/components/common/Image.astro';
 import Toc from '~/components/blog/Toc.astro';
+import ImageZoom from '~/components/blog/ImageZoom.astro';
 
 import { getPermalink, getBlogPermalink } from '~/utils/permalinks';
 import { getFormattedDate } from '~/utils/utils';
@@ -63,6 +64,7 @@ const { post } = Astro.props;
   <div class="prose max-w-none prose-headings:font-semibold prose-headings:scroll-mt-6 prose-li:my-0.5">
     <slot />
   </div>
+  <ImageZoom />
 
   <footer class="mt-14 pt-6 border-t border-line text-[0.9375rem] flex flex-wrap items-baseline justify-between gap-4">
     <div class="flex flex-wrap gap-x-3 text-muted">

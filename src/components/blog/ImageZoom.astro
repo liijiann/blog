@@ -1,0 +1,110 @@
+---
+// 文章图片点击放大：点正文里的图片，铺满屏幕显示（不超过原图大小）；
+// 再点一下、按 Esc 或在电脑上滚动页面即可关闭。手机上可以双指缩放细看。
+---
+
+<div class="zoom-overlay" data-zoom-overlay hidden>
+  <img alt="" />
+</div>
+
+<style>
+  .zoom-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: color-mix(in srgb, var(--aw-color-bg-page) 96%, transparent);
+    cursor: zoom-out;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .zoom-overlay[hidden] {
+    display: none;
+  }
+  .zoom-overlay.is-open {
+    opacity: 1;
+  }
+  .zoom-overlay img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  :global(.prose img.zoomable) {
+    cursor: zoom-in;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zoom-overlay {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function setup() {
+    cleanup?.();
+    cleanup = undefined;
+
+    const overlay = document.querySelector<HTMLElement>('[data-zoom-overlay]');
+    const big = overlay?.querySelector('img');
+    if (!overlay || !big) return;
+
+    // 只放大正文里不在链接中的图片
+    const images = Array.from(document.querySelectorAll<HTMLImageElement>('.prose img')).filter(
+      (img) => !img.closest('a')
+    );
+    images.forEach((img) => img.classList.add('zoomable'));
+
+    const isOpen = () => !overlay.hidden;
+    let openY = 0;
+    const open = (img: HTMLImageElement) => {
+      openY = window.scrollY;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      // 不放大到超过原图尺寸，避免发糊
+      big.style.width = img.naturalWidth ? `${img.naturalWidth}px` : '';
+      overlay.hidden = false;
+      requestAnimationFrame(() => overlay.classList.add('is-open'));
+    };
+    const close = () => {
+      if (!isOpen() || !overlay.classList.contains('is-open')) return;
+      overlay.classList.remove('is-open');
+      setTimeout(() => {
+        // 淡出期间又点开了别的图，就不要收起
+        if (overlay.classList.contains('is-open')) return;
+        overlay.hidden = true;
+        big.removeAttribute('src');
+      }, 180);
+    };
+
+    const onImageClick = (e: Event) => open(e.currentTarget as HTMLImageElement);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    // 电脑上滚动一段距离即关闭（忽略点击时页面残余的惯性滚动）；
+    // 触屏上双指缩放也会触发滚动，所以只在有鼠标的设备上这样做
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const onScroll = () => {
+      if (fine && isOpen() && Math.abs(window.scrollY - openY) > 40) close();
+    };
+
+    images.forEach((img) => img.addEventListener('click', onImageClick));
+    overlay.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    cleanup = () => {
+      images.forEach((img) => img.removeEventListener('click', onImageClick));
+      overlay.removeEventListener('click', close);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>

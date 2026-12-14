@@ -18,13 +18,11 @@ metadata:
   openGraph:
     site_name: Jian Li
     images:
-      - url: '~/assets/images/default.png'
+      - url: '~/assets/images/og-cover.png'
         width: 1200
-        height: 628
+        height: 630
     type: website
   twitter:
-    handle: '@arthelokyo'
-    site: '@arthelokyo'
     cardType: summary_large_image
 
 i18n:

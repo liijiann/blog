@@ -1,6 +1,8 @@
 ---
-// 文章左侧目录：只在宽屏（≥1280px）显示，放在正文左边的空白里，不占正文位置。
-// 显示二级、三级标题；滚动时高亮当前所在的小节。
+// 文章目录，显示二级、三级标题；滚动时高亮当前所在的小节。
+// 宽屏（≥1280px）：放在正文左边的空白里，不占正文位置。
+// 窄屏：右下角一个小圆按钮，点开是目录浮层，选完小节自动收起。
+//        按钮在读过标题后才出现，往下读时隐藏、往上滑时出现，尽量不挡正文。
 
 export interface Props {
   headings?: { depth: number; slug: string; text: string }[];
@@ -12,27 +14,72 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 {
   items.length > 1 && (
-    <aside class="toc hidden xl:block absolute top-0 bottom-0 right-full mr-6 w-52" aria-label="目录">
-      <nav class="sticky top-0 pt-12 sm:pt-16 pb-8 max-h-screen overflow-y-auto toc-scroll">
-        <p class="mb-3 text-[0.8125rem] font-semibold text-heading">目录</p>
-        <ul class="border-l border-line text-[0.8125rem] leading-snug">
-          {items.map((h) => (
-            <li>
-              <a
-                href={`#${h.slug}`}
-                data-toc-link={h.slug}
-                class:list={[
-                  'toc-link block -ml-px border-l border-transparent py-1 text-muted hover:text-heading',
-                  h.depth === 2 ? 'pl-3' : 'pl-6',
-                ]}
-              >
-                {h.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </aside>
+    <>
+      <aside class="toc hidden xl:block absolute top-0 bottom-0 right-full mr-6 w-52" aria-label="目录">
+        <nav class="sticky top-0 pt-12 sm:pt-16 pb-8 max-h-screen overflow-y-auto toc-scroll">
+          <p class="mb-3 text-[0.8125rem] font-semibold text-heading">目录</p>
+          <ul class="border-l border-line text-[0.8125rem] leading-snug">
+            {items.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-link={h.slug}
+                  class:list={[
+                    'toc-link block -ml-px border-l border-transparent py-1 text-muted hover:text-heading',
+                    h.depth === 2 ? 'pl-3' : 'pl-6',
+                  ]}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="toc-mobile xl:hidden" data-toc-mobile>
+        <nav id="toc-panel" class="toc-panel toc-scroll bg-page border border-line rounded-lg" aria-label="目录" hidden>
+          <p class="mb-2 text-[0.8125rem] font-semibold text-heading">目录</p>
+          <ul class="border-l border-line text-sm leading-snug">
+            {items.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-link={h.slug}
+                  class:list={[
+                    'toc-link block -ml-px border-l border-transparent py-1.5 text-muted hover:text-heading',
+                    h.depth === 2 ? 'pl-3' : 'pl-6',
+                  ]}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="toc-button bg-page border border-line rounded-full text-muted hover:text-heading"
+          aria-label="目录"
+          aria-controls="toc-panel"
+          aria-expanded="false"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+          </svg>
+        </button>
+      </div>
+    </>
   )
 }
 
@@ -47,6 +94,51 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
     color: var(--aw-color-text-heading);
     border-left-color: var(--aw-color-primary);
   }
+
+  .toc-button {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 40;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      color 0.15s;
+  }
+  /* 未出现时：淡出并下移一点，不可点 */
+  .toc-mobile:not(.is-shown) .toc-button {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    pointer-events: none;
+  }
+
+  .toc-panel {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(4rem + env(safe-area-inset-bottom));
+    z-index: 40;
+    width: min(18rem, calc(100vw - 2rem));
+    max-height: min(60vh, 28rem);
+    overflow-y: auto;
+    padding: 0.875rem 1rem;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.08);
+  }
+  :global(.dark) .toc-button,
+  :global(.dark) .toc-panel {
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toc-button {
+      transition: none;
+    }
+  }
 </style>
 
 <script>
@@ -58,16 +150,38 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
     if (!links.length) return;
-    const nav = links[0].closest('nav') as HTMLElement | null;
-    const targets = links
-      .map((a) => document.getElementById(a.dataset.tocLink || ''))
-      .filter((el): el is HTMLElement => !!el);
+    const slugs = [...new Set(links.map((a) => a.dataset.tocLink || ''))];
+    const targets = slugs.map((s) => document.getElementById(s)).filter((el): el is HTMLElement => !!el);
+    const navs = Array.from(document.querySelectorAll<HTMLElement>('.toc-scroll'));
 
-    let current: HTMLAnchorElement | undefined;
+    const mobile = document.querySelector<HTMLElement>('[data-toc-mobile]');
+    const panel = mobile?.querySelector<HTMLElement>('.toc-panel');
+    const button = mobile?.querySelector<HTMLButtonElement>('.toc-button');
+
+    let currentId: string | undefined;
     let ticking = false;
+    let lastY = window.scrollY;
+
+    // 让高亮项保持在目录可见范围内（目录比可视区域长时）
+    const keepVisible = (nav: HTMLElement) => {
+      const link = nav.querySelector<HTMLElement>('.toc-link.is-active');
+      if (!link || !nav.clientHeight) return;
+      if (link.offsetTop < nav.scrollTop || link.offsetTop > nav.scrollTop + nav.clientHeight - 40) {
+        nav.scrollTop = Math.max(0, link.offsetTop - nav.clientHeight / 2);
+      }
+    };
+
+    const isOpen = () => !!panel && !panel.hidden;
+    const setOpen = (open: boolean) => {
+      if (!panel || !button) return;
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) keepVisible(panel);
+    };
 
     const update = () => {
       ticking = false;
+
       // 当前小节 = 最后一个已经滚到窗口上方 1/4 以内的标题
       const line = window.innerHeight * 0.25;
       let active = targets[0];
@@ -75,18 +189,21 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
         if (el.getBoundingClientRect().top <= line) active = el;
         else break;
       }
-      const link = links.find((a) => a.dataset.tocLink === active?.id);
-      if (link === current) return;
-      current?.classList.remove('is-active');
-      link?.classList.add('is-active');
-      current = link;
+      if (active?.id !== currentId) {
+        currentId = active?.id;
+        for (const a of links) a.classList.toggle('is-active', a.dataset.tocLink === currentId);
+        navs.forEach(keepVisible);
+      }
 
-      // 目录比屏幕长时，让高亮项保持在目录可见范围内
-      if (link && nav) {
-        const top = link.offsetTop - nav.clientHeight / 2;
-        if (link.offsetTop < nav.scrollTop || link.offsetTop > nav.scrollTop + nav.clientHeight - 40) {
-          nav.scrollTop = Math.max(0, top);
-        }
+      // 窄屏按钮：读过第一个小标题之前不出现；往下读时隐藏，往上滑时出现
+      if (mobile) {
+        const y = window.scrollY;
+        const pastStart = !!targets[0] && targets[0].getBoundingClientRect().top < window.innerHeight;
+        if (!pastStart) mobile.classList.remove('is-shown');
+        else if (y < lastY - 4) mobile.classList.add('is-shown');
+        else if (y > lastY + 4 && !isOpen()) mobile.classList.remove('is-shown');
+        if (Math.abs(y - lastY) > 4) lastY = y;
+        if (!mobile.classList.contains('is-shown') && isOpen()) setOpen(false);
       }
     };
 
@@ -97,13 +214,36 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
       }
     };
 
+    const onButton = () => setOpen(!isOpen());
+    // 点目录项后收起；点浮层外面或按 Esc 也收起
+    const onPanelClick = (e: Event) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    };
+    const onDocClick = (e: Event) => {
+      if (isOpen() && !mobile?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        button?.focus();
+      }
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    button?.addEventListener('click', onButton);
+    panel?.addEventListener('click', onPanelClick);
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onKey);
     update();
 
     cleanup = () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      button?.removeEventListener('click', onButton);
+      panel?.removeEventListener('click', onPanelClick);
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onKey);
     };
   }
 
