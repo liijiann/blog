@@ -1,0 +1,24 @@
+---
+import Layout from '~/layouts/Layout.astro';
+import SiteHeader from '~/components/widgets/SiteHeader.astro';
+import SiteFooter from '~/components/widgets/SiteFooter.astro';
+
+import { headerData, footerData } from '~/navigation';
+
+import type { MetaData } from '~/types';
+
+export interface Props {
+  metadata?: MetaData;
+}
+
+const { metadata } = Astro.props;
+---
+
+<Layout metadata={metadata}>
+  <slot name="head" slot="head" />
+  <SiteHeader {...headerData} />
+  <main class="flex-1">
+    <slot />
+  </main>
+  <SiteFooter {...footerData} />
+</Layout>

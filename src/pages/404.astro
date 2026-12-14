@@ -1,0 +1,18 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import { getHomePermalink, getBlogPermalink } from '~/utils/permalinks';
+
+const title = `404 页面未找到`;
+---
+
+<Layout metadata={{ title, robots: { index: false } }}>
+  <section class="mx-auto max-w-[720px] px-5 sm:px-6 pt-16 sm:pt-24">
+    <p class="text-muted tabular-nums">404</p>
+    <h1 class="mt-2 text-[1.75rem] sm:text-[2rem] font-semibold">这个页面不存在</h1>
+    <p class="mt-4">可能是链接写错了，或者页面已经被删除。</p>
+    <p class="mt-6 flex gap-5">
+      <a href={getHomePermalink()} class="link">回到首页</a>
+      <a href={getBlogPermalink()} class="link">看看博客</a>
+    </p>
+  </section>
+</Layout>

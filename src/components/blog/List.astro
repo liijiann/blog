@@ -1,0 +1,41 @@
+---
+import { getPermalink } from '~/utils/permalinks';
+import type { Post } from '~/types';
+
+export interface Props {
+  posts: Array<Post>;
+}
+
+const { posts } = Astro.props;
+
+// 按年份分组，年份从新到旧
+const groups = new Map<number, Array<Post>>();
+for (const post of posts) {
+  const year = post.publishDate.getFullYear();
+  if (!groups.has(year)) groups.set(year, []);
+  groups.get(year)!.push(post);
+}
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class="space-y-10">
+  {
+    [...groups.entries()].map(([year, items]) => (
+      <section>
+        <h2 class="text-lg font-semibold mb-3 tabular-nums">{year}</h2>
+        <ul class="space-y-2.5">
+          {items.map((post) => (
+            <li class="flex gap-5 sm:gap-6">
+              <time datetime={post.publishDate.toISOString()} class="shrink-0 w-12 text-muted text-[0.9375rem] tabular-nums pt-px">
+                {pad(post.publishDate.getMonth() + 1)}-{pad(post.publishDate.getDate())}
+              </time>
+              <a href={getPermalink(post.permalink, 'post')} class="hover:text-primary transition-colors">
+                {post.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

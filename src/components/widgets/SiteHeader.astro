@@ -1,0 +1,46 @@
+---
+import { SITE } from 'astrowind:config';
+import ToggleTheme from '~/components/common/ToggleTheme.astro';
+import { getHomePermalink, getBlogPermalink } from '~/utils/permalinks';
+
+export interface Props {
+  links: Array<{ text: string; href: string }>;
+}
+
+const { links = [] } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const home = getHomePermalink().replace(/\/$/, '') || '/';
+const blog = getBlogPermalink().replace(/\/$/, '');
+// 首页高亮“首页”，其余页面（博客列表、文章、分类、标签）高亮“博客”
+const isActive = (href: string) => {
+  const h = href.replace(/\/$/, '') || '/';
+  if (h.includes('#')) return false;
+  if (h === home) return path === home;
+  if (h === blog) return path !== home && path !== '/404';
+  return path === h;
+};
+---
+
+<header class="mx-auto w-full max-w-[720px] px-5 sm:px-6 pt-8 pb-4 flex items-center justify-between gap-4">
+  <a href={getHomePermalink()} class="font-semibold text-heading text-[1.0625rem] whitespace-nowrap">{SITE?.name}</a>
+  <nav aria-label="主导航" class="flex items-center gap-5 sm:gap-6 text-[0.9375rem]">
+    {
+      links.map(({ text, href }) => (
+        <a
+          href={href}
+          aria-current={isActive(href) ? 'page' : undefined}
+          class:list={[
+            'transition-colors',
+            isActive(href)
+              ? 'text-heading underline decoration-1 underline-offset-[6px]'
+              : 'text-muted hover:text-heading',
+          ]}
+        >
+          {text}
+        </a>
+      ))
+    }
+    <ToggleTheme class="text-muted hover:text-heading -mr-1 p-1 inline-flex items-center" iconClass="w-[18px] h-[18px]" />
+  </nav>
+</header>
