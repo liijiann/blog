@@ -46,7 +46,8 @@ jobs:
             exit 0
           fi
           mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          # 去掉 Windows 换行符和 BOM（在 PowerShell 里设置密钥时可能带上）
+          printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' | sed '1s/^\xEF\xBB\xBF//' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           rsync -az --delete \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
