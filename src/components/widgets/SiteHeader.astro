@@ -9,7 +9,7 @@ export interface Props {
 
 const { links = [] } = Astro.props;
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
 const home = getHomePermalink().replace(/\/$/, '') || '/';
 const blog = getBlogPermalink().replace(/\/$/, '');
 // 首页高亮“首页”，其余页面（博客列表、文章、分类、标签）高亮“博客”
