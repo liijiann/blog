@@ -7,8 +7,6 @@
 
 @variant dark (&:where(.dark, .dark *));
 
-@custom-variant intersect (&:not([no-intersect]));
-
 @theme {
   --color-primary: var(--aw-color-primary);
   --color-secondary: var(--aw-color-secondary);
@@ -170,14 +168,6 @@ h4 {
   letter-spacing: 0;
 }
 
-/* 关掉模板的滚动淡入动画，内容打开即见 */
-[class*='intersect'],
-[class*='animate-fade'] {
-  opacity: 1 !important;
-  animation: none !important;
-  transform: none !important;
-}
-
 @utility border-line {
   border-color: var(--aw-color-line);
 }
@@ -281,4 +271,8 @@ h4 {
 .prose th,
 .prose td:not(:last-child) {
   white-space: nowrap;
+}
+/* 最后一列允许换行，但至少留出 10 个字的宽度，避免被挤成一字一行 */
+.prose td:last-child {
+  min-width: 10em;
 }

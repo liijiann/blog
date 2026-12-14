@@ -6,7 +6,6 @@ import Layout from '~/layouts/PageLayout.astro';
 import BlogList from '~/components/blog/List.astro';
 import Headline from '~/components/blog/Headline.astro';
 import Pagination from '~/components/blog/Pagination.astro';
-import { getPermalink, getBlogPermalink } from '~/utils/permalinks';
 
 export const prerender = true;
 
@@ -20,13 +19,6 @@ const { page, category } = Astro.props as Props;
 
 const currentPage = page.currentPage ?? 1;
 
-const breadcrumbs = [
-  { text: '首页', href: getPermalink('/') },
-  { text: '博客', href: getBlogPermalink() },
-  ...(currentPage > 1
-    ? [{ text: category.title, href: getPermalink(category.slug, 'category') }, { text: `第 ${currentPage} 页` }]
-    : [{ text: category.title }]),
-];
 
 const metadata = {
   title: `分类：${category.title}${currentPage > 1 ? ` — 第 ${currentPage} 页` : ''}`,

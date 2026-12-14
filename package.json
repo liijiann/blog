@@ -1,7 +1,7 @@
 {
-  "name": "@arthelokyo/astrowind",
+  "name": "blog",
   "version": "1.0.0-beta.66",
-  "description": "AstroWind: A free template using Astro 7 and Tailwind CSS v4. Astro starter theme.",
+  "description": "Jian Li 的个人主页与博客",
   "type": "module",
   "private": true,
   "engines": {
@@ -22,9 +22,6 @@
     "fix:prettier": "prettier -w ."
   },
   "dependencies": {
-    "@astro-community/astro-embed-twitter": "^0.5.11",
-    "@astro-community/astro-embed-vimeo": "^0.3.12",
-    "@astro-community/astro-embed-youtube": "^0.5.10",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "astro": "^7.3.1",
@@ -43,7 +40,6 @@
     "@astrojs/mdx": "^8.0.0",
     "@astrojs/partytown": "^2.1.7",
     "@eslint/js": "^10.0.1",
-    "@iconify-json/flat-color-icons": "^1.2.3",
     "@iconify-json/tabler": "^1.2.38",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",

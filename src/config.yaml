@@ -9,14 +9,14 @@ site:
 # Default SEO metadata
 metadata:
   title:
-    default: Sarah Johnson
-    template: '%s — Sarah Johnson'
+    default: Jian Li
+    template: '%s — Jian Li'
   description: 'Jian Li 的个人主页与博客。'
   robots:
     index: true
     follow: true
   openGraph:
-    site_name: Sarah Johnson
+    site_name: Jian Li
     images:
       - url: '~/assets/images/default.png'
         width: 1200

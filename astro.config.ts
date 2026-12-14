@@ -58,19 +58,9 @@ export default defineConfig({
     icon({
       // Local SVG icons (used as <Icon name="file-name" />) live next to the other assets.
       iconDir: 'src/assets/icons',
+      // 只打包用到的图标：主题切换（sun / moon）和翻页箭头（chevron-left / right）
       include: {
-        tabler: ['*'],
-        'flat-color-icons': [
-          'template',
-          'gallery',
-          'approval',
-          'document',
-          'advertising',
-          'currency-exchange',
-          'voice-presentation',
-          'business-contact',
-          'database',
-        ],
+        tabler: ['sun', 'moon', 'chevron-left', 'chevron-right'],
       },
     }),
 

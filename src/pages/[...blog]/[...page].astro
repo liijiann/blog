@@ -5,8 +5,6 @@ import Layout from '~/layouts/PageLayout.astro';
 import BlogList from '~/components/blog/List.astro';
 import Headline from '~/components/blog/Headline.astro';
 import Pagination from '~/components/blog/Pagination.astro';
-import { getPermalink, getBlogPermalink } from '~/utils/permalinks';
-// import PostTags from "~/components/blog/Tags.astro";
 
 import { blogListRobots, getStaticPathsBlogList } from '~/utils/blog';
 
@@ -21,15 +19,6 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { page } = Astro.props as Props;
 const currentPage = page.currentPage ?? 1;
 
-const breadcrumbs = [
-  { text: '首页', href: getPermalink('/') },
-  ...(currentPage > 1
-    ? [{ text: '博客', href: getBlogPermalink() }, { text: `第 ${currentPage} 页` }]
-    : [{ text: '博客' }]),
-];
-
-// const allCategories = await findCategories();
-// const allTags = await findTags();
 
 const metadata = {
   title: `博客${currentPage > 1 ? ` — 第 ${currentPage} 页` : ''}`,
@@ -54,9 +43,5 @@ const metadata = {
     <Headline subtitle="学习心得、读书笔记和日常随笔。">博客</Headline>
     <BlogList posts={page.data} />
     <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
-    <!--
-      <PostTags tags={allCategories} class="mb-2" title="Search by Categories:" isCategory />
-      <PostTags tags={allTags}  title="Search by Tags:" />
-    -->
   </section>
 </Layout>

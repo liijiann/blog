@@ -1,0 +1,8 @@
+# 书架：读完的书，从上到下就是页面上的顺序（新读完的在前）。
+# 加一本书：复制一行，改 title / author，把封面图放进 src/assets/images/books/，cover 填文件名。
+# link 是点封面后跳转的微信读书页面，可以不填，不填就不能点。
+# 不想展示某本书：在那一行前面加 # 注释掉即可。
+
+- { title: "生死疲劳【中国诺奖得主代表作】", author: "莫言", cover: 26435427.jpg, link: "https://weread.qq.com/book-detail?type=1&v=c2f320f071935f63c2f1313" }
+- { title: "一直游到海水变蓝（轻经典）", author: "余华", cover: 3300144027.jpg, link: "https://weread.qq.com/book-detail?type=1&v=0f8320a0813ab9ec2g0178a6" }
+- { title: "你当像鸟飞往你的山", author: "[美]塔拉·韦斯特弗", cover: 26713355.jpg, link: "https://weread.qq.com/book-detail?type=1&v=8b832b5071979d0b8b86c0d" }

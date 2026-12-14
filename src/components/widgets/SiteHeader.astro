@@ -12,12 +12,14 @@ const { links = [] } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
 const home = getHomePermalink().replace(/\/$/, '') || '/';
 const blog = getBlogPermalink().replace(/\/$/, '');
-// 首页高亮“首页”，其余页面（博客列表、文章、分类、标签）高亮“博客”
+// 首页高亮“首页”，书架等独立页面高亮自己，其余页面（博客列表、文章、分类、标签）高亮“博客”
+const norm = (href: string) => href.replace(/\/$/, '') || '/';
+const ownPages = links.map((l) => norm(l.href)).filter((h) => h !== home && h !== blog && !h.includes('#'));
 const isActive = (href: string) => {
-  const h = href.replace(/\/$/, '') || '/';
+  const h = norm(href);
   if (h.includes('#')) return false;
   if (h === home) return path === home;
-  if (h === blog) return path !== home && path !== '/404';
+  if (h === blog) return path !== home && path !== '/404' && !ownPages.includes(path);
   return path === h;
 };
 ---
