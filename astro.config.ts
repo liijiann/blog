@@ -27,6 +27,8 @@ const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroInteg
 
 export default defineConfig({
   output: 'static',
+  // 生成 blog.html 这样的文件（而不是 blog/index.html），访问 /blog 时 Nginx 不会再 301 跳转到 /blog/
+  build: { format: 'file' },
 
   // Prefetch links as they enter the viewport for snappier navigations
   // (works together with <ClientRouter />, which enables prefetch by default).

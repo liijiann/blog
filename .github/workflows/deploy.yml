@@ -58,7 +58,7 @@ jobs:
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
         run: |
-          for path in / /blog; do
+          for path in / /blog /why-llm-training-is-hard; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "http://$DEPLOY_HOST$path")
             echo "http://$DEPLOY_HOST$path -> $code"
             [ "$code" = "200" ] || { echo "::error::网站返回 $code，请检查服务器 Nginx 和阿里云防火墙 80 端口"; exit 1; }
