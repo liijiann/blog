@@ -11,7 +11,7 @@ metadata:
   title:
     default: Sarah Johnson
     template: '%s — Sarah Johnson'
-  description: 'Sarah Johnson 的个人主页与博客。'
+  description: 'Jian Li 的个人主页与博客。'
   robots:
     index: true
     follow: true
