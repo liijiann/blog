@@ -1,0 +1,111 @@
+---
+// 文章左侧目录：只在宽屏（≥1280px）显示，放在正文左边的空白里，不占正文位置。
+// 显示二级、三级标题；滚动时高亮当前所在的小节。
+
+export interface Props {
+  headings?: { depth: number; slug: string; text: string }[];
+}
+
+const { headings = [] } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length > 1 && (
+    <aside class="toc hidden xl:block absolute top-0 bottom-0 right-full mr-6 w-52" aria-label="目录">
+      <nav class="sticky top-0 pt-12 sm:pt-16 pb-8 max-h-screen overflow-y-auto toc-scroll">
+        <p class="mb-3 text-[0.8125rem] font-semibold text-heading">目录</p>
+        <ul class="border-l border-line text-[0.8125rem] leading-snug">
+          {items.map((h) => (
+            <li>
+              <a
+                href={`#${h.slug}`}
+                data-toc-link={h.slug}
+                class:list={[
+                  'toc-link block -ml-px border-l border-transparent py-1 text-muted hover:text-heading',
+                  h.depth === 2 ? 'pl-3' : 'pl-6',
+                ]}
+              >
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  )
+}
+
+<style>
+  .toc-scroll {
+    scrollbar-width: none;
+  }
+  .toc-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .toc-link.is-active {
+    color: var(--aw-color-text-heading);
+    border-left-color: var(--aw-color-primary);
+  }
+</style>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function setup() {
+    cleanup?.();
+    cleanup = undefined;
+
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (!links.length) return;
+    const nav = links[0].closest('nav') as HTMLElement | null;
+    const targets = links
+      .map((a) => document.getElementById(a.dataset.tocLink || ''))
+      .filter((el): el is HTMLElement => !!el);
+
+    let current: HTMLAnchorElement | undefined;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      // 当前小节 = 最后一个已经滚到窗口上方 1/4 以内的标题
+      const line = window.innerHeight * 0.25;
+      let active = targets[0];
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top <= line) active = el;
+        else break;
+      }
+      const link = links.find((a) => a.dataset.tocLink === active?.id);
+      if (link === current) return;
+      current?.classList.remove('is-active');
+      link?.classList.add('is-active');
+      current = link;
+
+      // 目录比屏幕长时，让高亮项保持在目录可见范围内
+      if (link && nav) {
+        const top = link.offsetTop - nav.clientHeight / 2;
+        if (link.offsetTop < nav.scrollTop || link.offsetTop > nav.scrollTop + nav.clientHeight - 40) {
+          nav.scrollTop = Math.max(0, top);
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+
+    cleanup = () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>

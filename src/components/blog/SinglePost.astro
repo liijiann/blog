@@ -1,6 +1,7 @@
 ---
 import 'katex/dist/katex.min.css';
 import Image from '~/components/common/Image.astro';
+import Toc from '~/components/blog/Toc.astro';
 
 import { getPermalink, getBlogPermalink } from '~/utils/permalinks';
 import { getFormattedDate } from '~/utils/utils';
@@ -15,7 +16,8 @@ export interface Props {
 const { post } = Astro.props;
 ---
 
-<article class="mx-auto max-w-[720px] px-5 sm:px-6 pt-12 sm:pt-16">
+<article class="relative mx-auto max-w-[720px] px-5 sm:px-6 pt-12 sm:pt-16">
+  <Toc headings={post.headings} />
   <header class="mb-10">
     <h1 class="text-[1.75rem] sm:text-[2rem] font-semibold leading-snug">{post.title}</h1>
     <p class="mt-3 text-sm text-muted flex flex-wrap gap-x-2">
