@@ -11,6 +11,6 @@ export const headerData = {
 
 // 页脚
 export const footerData = {
-  name: 'Sarah Johnson',
+  name: 'Jian Li',
   rss: getAsset('/rss.xml'),
 };
