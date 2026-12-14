@@ -52,3 +52,14 @@ jobs:
           rsync -az --delete \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
             dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+      - name: 检查网站能否打开
+        if: env.DEPLOY_KEY != ''
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          for path in / /blog; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "http://$DEPLOY_HOST$path")
+            echo "http://$DEPLOY_HOST$path -> $code"
+            [ "$code" = "200" ] || { echo "::error::网站返回 $code，请检查服务器 Nginx 和阿里云防火墙 80 端口"; exit 1; }
+          done
