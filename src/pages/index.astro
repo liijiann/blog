@@ -2,6 +2,8 @@
 import Layout from '~/layouts/PageLayout.astro';
 import { findLatestPosts } from '~/utils/blog';
 import { getPermalink, getBlogPermalink } from '~/utils/permalinks';
+import { Image } from 'astro:assets';
+import avatar from '~/assets/images/avatar.webp';
 
 // ===== 个人资料：把下面这些换成你自己的 =====
 const profile = {
@@ -46,13 +48,15 @@ const fmt = (d: Date) =>
   <div class="mx-auto max-w-[720px] px-5 sm:px-6">
     <!-- 介绍：像一张名片 -->
     <section class="pt-12 sm:pt-16 pb-12">
-      <div
-        class="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-2xl font-semibold select-none"
-        style="color: var(--aw-color-bg-page)"
-        aria-hidden="true"
-      >
-        {profile.initial}
-      </div>
+      <Image
+        src={avatar}
+        alt={profile.name}
+        width={56}
+        height={56}
+        densities={[1, 2, 3]}
+        class="w-14 h-14 rounded-full object-cover"
+        loading="eager"
+      />
       <h1 class="mt-6 text-[1.75rem] sm:text-[2rem] font-semibold leading-tight">{profile.name}</h1>
       <div class="mt-4 space-y-2 text-[1.0625rem]">
         {profile.intro.map((p) => <p>{p}</p>)}
