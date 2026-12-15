@@ -29,6 +29,7 @@ const experience = [
 ];
 
 const works = [
+  { title: '巴黎圣母院 · 石与光', note: '在浏览器里漫游巴黎圣母院的三维场景', href: '/works/notre-dame.html' },
   { title: 'GreenVogue 电商网站改版', note: '重做导航和结账流程，上线后转化率提升 24%', href: '#' },
 ];
 // ==========================================
@@ -101,7 +102,13 @@ const fmt = (d: Date) => {
         {
           works.map((w) => (
             <li>
-              <a href={w.href} class="font-medium hover:text-primary transition-colors">
+              {/* 作品是独立页面（可能很大）：不预加载，点击时直接整页打开，不走站内页面切换 */}
+              <a
+                href={w.href}
+                data-astro-prefetch="false"
+                data-astro-reload
+                class="font-medium hover:text-primary transition-colors"
+              >
                 {w.title}
               </a>
               <p class="text-muted text-[0.9375rem]">{w.note}</p>

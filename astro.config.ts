@@ -85,6 +85,8 @@ export default defineConfig({
       JavaScript: true,
       SVG: false,
       Logger: 1,
+      // public/works/ 里是已经打包好的独立作品，原样发布，不再二次压缩
+      Exclude: [(file: string) => /[\\/]works[\\/]/.test(file)],
     }),
 
     astrowind({
