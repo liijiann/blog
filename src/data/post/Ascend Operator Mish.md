@@ -8,11 +8,13 @@ tags:
   - Ascend C
   - 算子开发
 ---
-昇腾算子挑战赛 S10 赛季 ，Mish 算子 ；CANN 9.1.0，Atlas A2（ascend910b）；排名快照 243。
+> 题目来源：[昇腾算子挑战赛--Mish算子](https://cannjudge.cn/public/asic-op-s10/mish)  
+
+*CANN 9.1.0，Atlas A2（ascend910b），排名快照 243。*
 
 ## 1. 题目
 
-![题目页](../../assets/images/posts/ascend-operator-mish/site-problem.jpg)
+![1797572757773](image/AscendOperatorMish/1797572757773.png)
 
 <p class="img-caption">题目页</p>
 
@@ -26,7 +28,7 @@ $$
 `tanh` 为双曲正切，把任意实数压缩到 (−1, 1) 区间。两者复合后再乘以 x，
 得到的函数在 x 为正时接近 x，在 x 为负时取一段较小的负值。
 
-对标实现为 `torch.nn.functional.mish`。
+对标实现为 [torch.nn.functional.mish](https://pytorch.org/docs/stable/generated/torch.nn.functional.mish.html)。
 
 Mish 属于激活函数。神经网络的每一层执行加权求和，该运算是线性的，
 多层线性变换的复合仍然等价于单层线性变换，因此每层之后需要插入一个非线性函数。
@@ -51,27 +53,10 @@ x 较大时 Mish 趋近于 `y = x`，x 较小时平滑趋于 0。极小值位于
 | 支持 dtype      | float32、float16、bfloat16                          |
 | 维度            | 0 至 8 维任意 shape，动态 shape，编译期不确定维度值 |
 | 元素总数        | N ∈ [1, 2³¹]，要求使用 64 位索引与地址           |
-| 属性参数        | 无                                                  |
-
-其中两项对实现方式有直接影响。
-
-**动态 shape** 指编译算子时不知道具体的维度取值，实际尺寸在每次调用时由上层框架传入。
-切分参数因此不能写成常量，必须在每次调用时由 Host 侧重新计算。
-Mish 为逐元素运算，各元素互不影响，维度如何划分不影响计算结果，
-内部按一维连续数据处理，只关心元素总数。
-
-**元素总数上限 2³¹** 约为 21.5 亿。32 位有符号整数的上限是 2³¹ − 1，
-按元素计数的中间量会越界，按字节计算的地址偏移越界更早，因此索引与地址需使用 64 位。
-
-另有三条约束：
-
-- 必须采用数值稳定的实现，避免中间量溢出；
-- 大 shape 场景须利用多核并行；
-- 不得针对特定 shape 做特化，评测用例不公开。
 
 ### 1.3 精度判定与特殊值
 
-![精度要求与特殊值规则](../../assets/images/posts/ascend-operator-mish/site-spec.jpg)
+![1797578528521](image/AscendOperatorMish/1797578528521.png)
 
 <p class="img-caption">精度要求与特殊值规则</p>
 
@@ -140,17 +125,6 @@ op_kernel/
   mish_tiling_data.h    Host 传递给 Device 的参数结构体
   mish_tiling_key.h     编译期分支开关
 ```
-
-模板中 `mish.h` 为一组 `// TODO` 占位。`mish_def.cpp` 声明支持的三种 dtype 与目标硬件。
-`mish_infershape.cpp` 在图编译阶段由框架调用，用于推导输出张量的形状。
-Mish 的输出形状与输入相同，实现为一行：
-
-```cpp
-*y = *x;
-```
-
-内部计算将多维数组按一维连续数据处理，但对外声明的形状必须原样保留，
-0 维标量保持 0 维，否则下游算子会按错误的形状分配内存。
 
 ### 2.4 实现的整体结构
 
