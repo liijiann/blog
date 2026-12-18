@@ -7,7 +7,6 @@ tags:
   - 昇腾
   - Ascend C
   - 算子开发
-draft: true
 ---
 昇腾算子挑战赛 S10 赛季 ，Mish 算子 ；CANN 9.1.0，Atlas A2（ascend910b）；排名快照 243。
 
