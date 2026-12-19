@@ -14,7 +14,7 @@ tags:
 
 ## 1. 题目
 
-![1797572757773](image/AscendOperatorMish/1797572757773.png)
+![题目页](../../assets/images/posts/ascend-operator-mish/problem.png)
 
 <p class="img-caption">题目页</p>
 
@@ -56,7 +56,7 @@ x 较大时 Mish 趋近于 `y = x`，x 较小时平滑趋于 0。极小值位于
 
 ### 1.3 精度判定与特殊值
 
-![1797578528521](image/AscendOperatorMish/1797578528521.png)
+![精度要求与特殊值规则](../../assets/images/posts/ascend-operator-mish/precision.png)
 
 <p class="img-caption">精度要求与特殊值规则</p>
 
