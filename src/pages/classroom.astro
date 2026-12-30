@@ -1,0 +1,250 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Headline from '~/components/blog/Headline.astro';
+
+// 数据由服务器上的定时任务（scripts/classroom.py）写到 /data/classroom.json，这个页面只负责显示
+const periods = [
+  ['08:00', '08:45'],
+  ['08:50', '09:35'],
+  ['09:50', '10:35'],
+  ['10:40', '11:25'],
+  ['11:30', '12:15'],
+  ['13:00', '13:45'],
+  ['13:50', '14:35'],
+  ['14:45', '15:30'],
+  ['15:40', '16:25'],
+  ['16:35', '17:20'],
+  ['17:25', '18:10'],
+  ['18:30', '19:15'],
+  ['19:20', '20:05'],
+  ['20:10', '20:55'],
+];
+
+const metadata = {
+  title: '空教室',
+  description: '北邮西土城、沙河校区当天的空教室。',
+};
+---
+
+<Layout metadata={metadata}>
+  <section class="mx-auto max-w-[720px] px-5 sm:px-6 pt-12 sm:pt-16 pb-12">
+    <Headline>空教室</Headline>
+
+    <div id="classroom" data-periods={JSON.stringify(periods)}>
+      <div class="flex items-baseline justify-between gap-4">
+        <div id="campuses" class="flex gap-5" role="group" aria-label="校区"></div>
+        <p id="updated" class="text-muted text-sm tabular-nums"></p>
+      </div>
+
+      <div class="mt-6 grid grid-cols-7 gap-1.5" role="group" aria-label="节次">
+        {
+          periods.map(([start], i) => (
+            <button type="button" class="period" data-period={i + 1} aria-pressed="false">
+              <span class="block text-[0.9375rem] leading-tight">{i + 1}</span>
+              <span class="block text-[0.6875rem] leading-tight mt-1 text-muted">{start}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <p id="message" class="mt-8 text-muted" role="status">正在读取…</p>
+      <div id="rooms" class="mt-8 space-y-10"></div>
+      <noscript><p class="mt-8 text-muted">这个页面需要开启 JavaScript。</p></noscript>
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  #classroom .campus {
+    cursor: pointer;
+    color: var(--aw-color-text-muted);
+    transition: color 0.15s;
+  }
+  #classroom .campus:hover,
+  #classroom .campus[aria-pressed='true'] {
+    color: var(--aw-color-text-heading);
+  }
+  #classroom .campus[aria-pressed='true'] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+
+  #classroom .period {
+    cursor: pointer;
+    padding: 0.5rem 0;
+    border: 1px solid var(--aw-color-line);
+    border-radius: 0.25rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+  #classroom .period[aria-pressed='true'] {
+    border-color: var(--aw-color-primary);
+    background-color: color-mix(in srgb, var(--aw-color-primary) 10%, transparent);
+    color: var(--aw-color-primary);
+  }
+  @media (hover: hover) {
+    #classroom .period:hover {
+      border-color: var(--aw-color-primary);
+    }
+  }
+
+  /* 14 小格对应 14 节课，绿色是空闲 */
+  #classroom .slots {
+    display: grid;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 2px;
+  }
+  #classroom .slots i {
+    height: 0.5rem;
+    border-radius: 1px;
+    background-color: var(--aw-color-line);
+  }
+  #classroom .slots i.free {
+    background-color: color-mix(in srgb, var(--aw-color-primary) 45%, transparent);
+  }
+  #classroom .slots i.free.picked {
+    background-color: var(--aw-color-primary);
+  }
+</style>
+
+<script>
+  type Room = { name: string; seats: number; free: number[] };
+  type Data = {
+    date: string;
+    time: string;
+    campuses: { name: string; buildings: { name: string; rooms: Room[] }[] }[];
+  };
+
+  const CAMPUS_KEY = 'classroom-campus';
+
+  // 不管设备在哪个时区，都按北京时间算
+  function beijingNow() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Shanghai',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+    return { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
+  }
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  async function setup() {
+    const root = document.getElementById('classroom');
+    if (!root) return;
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
+    const [campusBox, updated, message, list] = ['campuses', 'updated', 'message', 'rooms'].map($);
+    const periods: [string, string][] = JSON.parse(root.dataset.periods ?? '[]');
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.period')];
+
+    let data: Data;
+    try {
+      const res = await fetch('/data/classroom.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(String(res.status));
+      data = await res.json();
+    } catch {
+      message.textContent = '没有读到数据，过一会儿再刷新。';
+      return;
+    }
+
+    const now = beijingNow();
+    const isToday = data.date === now.date;
+    updated.textContent = isToday ? `${data.time} 更新` : `${data.date.slice(5)} ${data.time} 更新`;
+
+    let campus = data.campuses[0].name;
+    try {
+      const saved = localStorage.getItem(CAMPUS_KEY);
+      if (data.campuses.some((c) => c.name === saved)) campus = saved as string;
+    } catch {
+      // 隐私模式下读不到，用默认校区
+    }
+
+    // 默认选正在上的这一节；课间选下一节；当天的课都结束了就不选
+    const picked = new Set<number>();
+    const current = periods.findIndex(([, end]) => now.time <= end);
+    if (isToday && current >= 0) picked.add(current + 1);
+
+    const render = () => {
+      campusBox.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.textContent === campus));
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(picked.has(Number(b.dataset.period)))));
+
+      const buildings = data.campuses.find((c) => c.name === campus)?.buildings ?? [];
+      list.replaceChildren();
+      let total = 0;
+      for (const building of buildings) {
+        const rooms = building.rooms.filter((r) => [...picked].every((p) => r.free.includes(p)));
+        if (!rooms.length) continue;
+        total += rooms.length;
+
+        const section = el('section');
+        section.append(el('h2', 'text-lg font-semibold mb-3', building.name));
+        const ul = el('ul', 'grid sm:grid-cols-2 gap-x-8 gap-y-2');
+        for (const room of rooms) {
+          const li = el('li', 'flex items-center gap-3 tabular-nums');
+          li.append(el('span', 'w-[4.5rem] shrink-0 whitespace-nowrap', room.name));
+          li.append(el('span', 'w-12 shrink-0 text-muted text-sm', `${room.seats} 座`));
+          const slots = el('span', 'slots flex-1');
+          slots.setAttribute('role', 'img');
+          slots.setAttribute('aria-label', `空闲：第 ${room.free.join('、')} 节`);
+          periods.forEach((_, i) => {
+            const free = room.free.includes(i + 1);
+            slots.append(el('i', free ? (picked.has(i + 1) ? 'free picked' : 'free') : ''));
+          });
+          li.append(slots);
+          ul.append(li);
+        }
+        section.append(ul);
+        list.append(section);
+      }
+
+      const notes = [];
+      if (!isToday) notes.push('今天的数据还没更新，下面是之前的。');
+      if (!total) notes.push('这几节没有都空着的教室。');
+      message.textContent = notes.join('');
+      message.hidden = !notes.length;
+    };
+
+    campusBox.replaceChildren(
+      ...data.campuses.map(({ name }) => {
+        const b = el('button', 'campus', name);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          campus = name;
+          try {
+            localStorage.setItem(CAMPUS_KEY, name);
+          } catch {
+            // 存不了就算了，下次用默认校区
+          }
+          render();
+        });
+        return b;
+      })
+    );
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const p = Number(b.dataset.period);
+        if (!picked.delete(p)) picked.add(p);
+        render();
+      })
+    );
+    render();
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>

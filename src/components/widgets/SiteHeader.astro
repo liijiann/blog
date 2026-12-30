@@ -19,7 +19,7 @@ const isActive = (href: string) => {
   const h = norm(href);
   if (h.includes('#')) return false;
   if (h === home) return path === home;
-  if (h === blog) return path !== home && path !== '/404' && !ownPages.includes(path);
+  if (h === blog) return path !== home && !['/404', '/classroom'].includes(path) && !ownPages.includes(path);
   return path === h;
 };
 ---
