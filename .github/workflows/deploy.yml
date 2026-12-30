@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  DEPLOY_HOST: 39.105.35.44
+  DEPLOY_HOST: 8.220.198.46
   DEPLOY_USER: deploy
   DEPLOY_PATH: /var/www/blog
 

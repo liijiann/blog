@@ -1,6 +1,6 @@
 # Jian Li 的个人主页与博客
 
-基于 [AstroWind](https://github.com/arthelokyo/astrowind) 模板改造的静态网站（Astro + Tailwind CSS），线上地址：http://39.105.35.44
+基于 [AstroWind](https://github.com/arthelokyo/astrowind) 模板改造的静态网站（Astro + Tailwind CSS），线上地址：http://8.220.198.46
 
 ## 本地预览
 
