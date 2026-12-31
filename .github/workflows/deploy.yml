@@ -17,6 +17,7 @@ env:
   DEPLOY_HOST: 8.220.198.46
   DEPLOY_USER: deploy
   DEPLOY_PATH: /var/www/blog
+  SITE_URL: https://jiann.eu.cc
 
 jobs:
   deploy:
@@ -59,7 +60,7 @@ jobs:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
         run: |
           for path in / /blog; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "http://$DEPLOY_HOST$path")
-            echo "http://$DEPLOY_HOST$path -> $code"
-            [ "$code" = "200" ] || { echo "::error::网站返回 $code，请检查服务器 Nginx 和阿里云防火墙 80 端口"; exit 1; }
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL$path")
+            echo "$SITE_URL$path -> $code"
+            [ "$code" = "200" ] || { echo "::error::网站返回 $code，请检查服务器 Nginx、证书和阿里云防火墙 443 端口"; exit 1; }
           done

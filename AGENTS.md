@@ -23,4 +23,4 @@ Jian Li 的个人主页与博客，基于 AstroWind 模板精简而来：Astro �
 ## 构建与部署
 
 - `astro.config.ts` 里 `build.format: 'file'`，页面输出为 `blog.html` 这样的文件，配合服务器 Nginx 的 `try_files $uri $uri.html` 避免 301 跳转。
-- 推送到 `main` 后由 `.github/workflows/deploy.yml` 构建并用 rsync 上传到服务器（8.220.198.46），最后检查几个页面能否返回 200。
+- 推送到 `main` 后由 `.github/workflows/deploy.yml` 构建并用 rsync 上传到服务器（8.220.198.46，域名 https://jiann.eu.cc），最后检查几个页面能否返回 200。
